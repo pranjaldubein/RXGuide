@@ -1,0 +1,1 @@
+- [Expo workflow health check](expo-health-check.md) — expo-domain passes TCP detection when localPort=8000 and dev script binds that port immediately on startup
