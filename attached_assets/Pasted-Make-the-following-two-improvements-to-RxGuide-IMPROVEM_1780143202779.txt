@@ -1,0 +1,141 @@
+Make the following two improvements to RxGuide:
+
+IMPROVEMENT 1: Fuzzy search with AI spell correction
+
+Problem: Indian users often misspell medicine names. 
+Example: "parasitamol", "metacormin", "omeperazol"
+
+Fix in SearchScreen.tsx:
+
+Step 1 — Add fuzzy matching before search triggers.
+Install the fuse.js library for fuzzy string matching:
+import Fuse from 'fuse.js'
+
+Create a Fuse instance on the medicine names array:
+const fuse = new Fuse(medicineNames, {
+  threshold: 0.4,
+  distance: 100,
+  minMatchCharLength: 3,
+  keys: ['name', 'composition', 'branded_equivalents']
+})
+
+Step 2 — When user types a query that returns no exact match,
+run it through Fuse and show a suggestion bar:
+
+Show a yellow suggestion strip below the search bar:
+  Background: #FFFBEB
+  Border: 1px solid #FDE68A  
+  Border radius: 8px
+  Padding: 10px 14px
+  Text: "Did you mean:" in #92400E 12px
+  Then show up to 3 suggestion pills in amber tint
+  Each pill: #FEF3C7 bg, #92400E text, border #FDE68A, 
+  border-radius 20px, padding 4px 12px, cursor pointer
+  Clicking a suggestion pill sets the query and triggers 
+  search immediately
+
+Step 3 — Also handle common Indian transliteration variants.
+Add this correction map before the Fuse search runs:
+
+const commonCorrections = {
+  'parasitamol': 'paracetamol',
+  'paracitamol': 'paracetamol', 
+  'parcetamol': 'paracetamol',
+  'metacormin': 'metformin',
+  'metaformin': 'metformin',
+  'omeperazol': 'omeprazole',
+  'omeprazol': 'omeprazole',
+  'azithomycin': 'azithromycin',
+  'azithromycine': 'azithromycin',
+  'amoxicilin': 'amoxicillin',
+  'amoxycillin': 'amoxicillin',
+  'crocine': 'crocin',
+  'brufen': 'ibuprofen',
+  'calpol': 'paracetamol',
+  'dolo': 'paracetamol',
+  'glycomet': 'metformin',
+  'ecosprin': 'aspirin',
+}
+
+If query.toLowerCase() matches a key in commonCorrections,
+auto-correct silently and show a small note below search:
+"Showing results for [corrected term]" in 11px #6B8099
+
+Step 4 — Show a loading state while searching:
+"Finding the best match..." with a small spinner
+Use electric blue spinner, centered below search bar.
+
+---
+
+IMPROVEMENT 2: Editable medicine card after OCR extraction
+
+Problem: OCR can misread prescription. User needs to 
+correct or replace the extracted medicine.
+
+Fix in PrescriptionUpload.tsx and MedicineCard.tsx:
+
+Change 1 — Each extracted medicine card in the list 
+gets an edit icon button (pencil icon) on the right 
+alongside the chevron:
+
+Layout per medicine row:
+[green border] [medicine name + generic] [edit icon] [chevron]
+
+Edit icon: pencil icon, 16px, color #6B8099
+Clicking edit icon opens an inline edit state for 
+that specific medicine row only.
+
+Change 2 — Inline edit state for a medicine row:
+Replace the medicine name display with an input field:
+- Input pre-filled with current medicine name
+- Border: 1.5px solid #1D6FE8
+- Border radius: 8px  
+- Padding: 6px 10px
+- Font size: 14px
+- Below input: two buttons side by side:
+  Left: "Search this" — electric blue filled, 12px
+  Right: "Cancel" — outlined, 12px
+- Pressing "Search this" or Enter:
+  Updates the medicine name in the list
+  Navigates to MedicineCard with the corrected name
+- Pressing Cancel: reverts to display mode
+
+Change 3 — Add a manual add button at the bottom 
+of the extracted medicine list:
+
+After the 3 medicine cards, add:
+Dashed border button, full width:
+  Background: transparent
+  Border: 1.5px dashed #B8C8D8
+  Border radius: 10px
+  Padding: 12px
+  Icon: plus icon in electric blue
+  Label: "Add a medicine manually" in #6B8099 13px
+  Clicking opens a new blank inline input at the 
+  bottom of the list in the same edit state style
+  User types medicine name, clicks "Search this"
+  New medicine card appears in the list
+
+Change 4 — Add a "Search all medicines" link at 
+the bottom of the prescription upload screen:
+
+Below the manual add button:
+Text: "Not on prescription? " in #6B8099
+Link: "Search medicine database →" in #1D6FE8
+Clicking navigates back to Screen 1 (SearchScreen)
+
+Change 5 — Show a re-extract option if OCR confidence 
+is Partial:
+
+If OCR confidence is not High, show below the 
+confidence badge:
+  Text: "Some medicines unclear" in #92400E 12px
+  Button: "Try extracting again" — amber outlined button
+    Background: transparent
+    Border: 1px solid #FDE68A  
+    Color: #92400E
+    Border radius: 8px
+    Padding: 6px 14px
+    Font size: 12px
+  Clicking re-runs the OCR simulation and reshuffles 
+  the mock results

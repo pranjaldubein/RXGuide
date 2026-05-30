@@ -1,0 +1,62 @@
+Handle these UI edge cases in RxGuide:
+
+EDGE CASE 1: Wrong Fuse match
+After MedicineCard loads from a search result, 
+add below the disclaimer box:
+
+A subtle row with text "Not the right medicine?" 
+in 12px #6B8099, and a link button 
+"Search again →" in electric blue that resets 
+to SearchScreen with the input focused and empty.
+
+EDGE CASE 2: Guardrail screen exit
+In GuardrailMessage component, add a second button 
+below "Find Jan Aushadhi Kendra near you →":
+
+"Search by medicine name instead" — outlined blue button
+Clicking this: navigates to SearchScreen, 
+focuses the search input, clears any existing query.
+
+EDGE CASE 3A: Low confidence OCR card styling
+In PrescriptionUpload, when a medicine has 
+confident: false from OCR:
+- Change left border from green #1B4332 to 
+  amber #D97706
+- Below medicine name add text: 
+  "Couldn't read clearly — please verify" 
+  in 11px #92400E
+- Show edit icon prominently in amber color
+  instead of grey
+
+EDGE CASE 3B: Medicine not found after OCR tap
+When user taps an OCR medicine card and the 
+search returns no results from mock data,
+instead of showing empty state show this:
+
+Card with amber border, warning icon, text:
+"[medicine name] not found in Jan Aushadhi database"
+in 13px #92400E
+
+Three options stacked below:
+1. "Edit medicine name" — opens inline edit input 
+   pre-filled with the OCR result
+2. "Search medicine database manually" — blue outlined,
+   navigates to SearchScreen with OCR name pre-filled 
+   in search input
+3. "Skip this medicine" — grey text button, 
+   removes this card from the OCR list
+
+EDGE CASE 3C: All OCR results are low confidence
+If ALL extracted medicines have confident: false,
+show a full-screen message instead of the list:
+
+Icon: camera with x mark
+Heading: "Couldn't read prescription clearly"
+Subtext: "The image may be blurry or too dark"
+in 13px #6B8099
+
+Two buttons:
+1. "Try uploading again" — green filled, 
+   resets to upload zone
+2. "Search medicines manually" — blue outlined,
+   navigates to SearchScreen
