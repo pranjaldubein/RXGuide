@@ -1,0 +1,49 @@
+Here's the delta prompt — paste this into Replit as a follow-up to the existing build:
+
+Changes to the profile screen
+
+The profile screen needs three updates.
+
+1. Quick actions bar
+
+At the top of the profile body, above all cards, add two equal-width buttons side by side:
+
+"Search a medicine" — ti-search icon, green tint styling (
+#F0FDF4 bg, 
+#BBF7D0 border, 
+#14532D text). Tapping navigates to home with the search bar auto-focused.
+"Upload prescription" — ti-upload icon, blue tint styling (
+#EFF6FF bg, 
+#BFDBFE border, 
+#1E40AF text). Tapping navigates to the prescription upload screen. Medicines extracted from the prescription merge into "My medicines" — no duplicates by generic name.
+2. Medicine rows are tappable
+
+Each medicine row in "My medicines" should navigate to that medicine's card screen on tap. The precaution banner on the medicine card should pre-load from the user's profile automatically.
+
+3. Precautions section — two modes
+
+Move precautions to the top of the data cards (above My medicines). It now works in two modes:
+
+Mode A — conditions saved, no medicines yet. Show general OTC cautions matched to their conditions. Example rules:
+
+diabetes → "Avoid self-medicating with steroids or high-dose aspirin without a doctor's guidance."
+bp → "NSAIDs like Ibuprofen can raise blood pressure and reduce the effect of your BP medicines."
+kidney → "Avoid high doses of Vitamin C supplements — they can worsen kidney stones."
+liver → "Paracetamol should be used at the lowest effective dose. Avoid alcohol-containing tonics."
+thyroid → "Antacids and calcium can interfere with thyroid medicine absorption. Take them 4 hours apart."
+arthritis → "Long-term NSAID use can affect kidney function and stomach lining."
+Show only cautions matching saved conditions. At the bottom of the card: a nudge row "Add your medicines to see specific precautions →" that scrolls to My medicines on tap.
+
+Mode B — at least one medicine saved. Replace Mode A entirely with per-medicine × condition matched precautions (existing logic). If no matches exist, fall back to Mode A. Never show an empty section.
+
+Card styling same as existing precaution card (warning amber). Footer line: "Discuss any concerns with your doctor or pharmacist →" in 12px 
+#1B4332.
+
+Update usePrecautions to return mode: 'condition' | 'medicine' on each result so the UI knows which mode to render. Update the Gemini prompt to handle both modes in one call — pass conditions and medicines, ask for both condition-level cautions and medicine × condition pairs, return mode field on each JSON object.
+
+
+
+
+
+
+
