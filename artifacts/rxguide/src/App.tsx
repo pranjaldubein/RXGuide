@@ -5,10 +5,13 @@ import { SearchScreen } from "./components/SearchScreen";
 import { MedicineCard } from "./components/MedicineCard";
 import { PrescriptionUpload } from "./components/PrescriptionUpload";
 import { KendraFinder } from "./components/KendraFinder";
+import { ProfileProvider, useProfile } from "./context/ProfileContext";
+import { LoginSheet } from "./components/LoginSheet";
+import { ProfileScreen } from "./components/ProfileScreen";
 
 const queryClient = new QueryClient();
 
-export type Screen = 'search' | 'medicineCard' | 'prescriptionUpload' | 'kendraFinder';
+export type Screen = 'search' | 'medicineCard' | 'prescriptionUpload' | 'kendraFinder' | 'profile';
 
 const mockMedicine = {
   brandName: "Crocin 500mg",
@@ -32,7 +35,10 @@ function AppContent() {
   const [screen, setScreen] = useState<Screen>('search');
   const [searchInitialQuery, setSearchInitialQuery] = useState("");
   const [searchAutoFocus, setSearchAutoFocus] = useState(false);
+  const [loginSheetOpen, setLoginSheetOpen] = useState(false);
+  const [loginSheetStep, setLoginSheetStep] = useState(1);
   const isJudgeMode = new URLSearchParams(window.location.search).get('mode') === 'judge';
+  const { profile } = useProfile();
 
   const goToSearch = (query = "", autoFocus = false) => {
     setSearchInitialQuery(query);
@@ -40,10 +46,19 @@ function AppContent() {
     setScreen('search');
   };
 
+  const openLoginSheet = (step = 1) => {
+    setLoginSheetStep(step);
+    setLoginSheetOpen(true);
+  };
+
   return (
     <div className="min-h-screen bg-[#F3F4F6] flex justify-center">
       <div className="w-full max-w-[480px] bg-white min-h-screen relative shadow-sm flex flex-col">
-        <Header onHome={() => goToSearch()} />
+        <Header
+          onHome={() => goToSearch()}
+          onLoginClick={() => openLoginSheet(1)}
+          onProfileClick={() => setScreen('profile')}
+        />
 
         <div className="flex-1 bg-[#F3F4F6]">
           {screen === 'search' && (
@@ -80,8 +95,24 @@ function AppContent() {
               onBack={() => setScreen('medicineCard')}
             />
           )}
+
+          {screen === 'profile' && (
+            <ProfileScreen
+              onBack={() => goToSearch()}
+              onLogout={() => goToSearch()}
+              onEditConditions={() => { openLoginSheet(3); setScreen('search'); }}
+              onEditReactions={() => { openLoginSheet(4); setScreen('search'); }}
+              onEditMedicines={() => { openLoginSheet(5); setScreen('search'); }}
+            />
+          )}
         </div>
       </div>
+
+      <LoginSheet
+        open={loginSheetOpen}
+        onClose={() => setLoginSheetOpen(false)}
+        initialStep={loginSheetStep}
+      />
     </div>
   );
 }
@@ -89,7 +120,9 @@ function AppContent() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AppContent />
+      <ProfileProvider>
+        <AppContent />
+      </ProfileProvider>
     </QueryClientProvider>
   );
 }

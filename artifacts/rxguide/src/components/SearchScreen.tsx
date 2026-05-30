@@ -1,6 +1,7 @@
 import { Search, Upload } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { GuardrailMessage } from "./GuardrailMessage";
+import { HomeHero } from "./HomeHero";
 
 interface SearchScreenProps {
   onSearch: (query: string) => void;
@@ -50,7 +51,9 @@ export function SearchScreen({ onSearch, onUploadClick, onFindKendra, initialQue
   };
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="space-y-0">
+      <HomeHero />
+      <div className="p-4 space-y-4">
       <div className="relative">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
           <Search className="text-[#6B8099] w-5 h-5" />
@@ -110,6 +113,7 @@ export function SearchScreen({ onSearch, onUploadClick, onFindKendra, initialQue
           ))}
         </div>
       </div>
+    </div>
     </div>
   );
 }
