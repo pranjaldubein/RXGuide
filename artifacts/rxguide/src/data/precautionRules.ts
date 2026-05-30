@@ -59,7 +59,7 @@ export const conditionCautions: ConditionCaution[] = [
   },
   {
     condition: 'bp',
-    text: 'NSAIDs like Ibuprofen can raise blood pressure and reduce the effect of your BP medicines. Prefer Paracetamol for pain.',
+    text: 'NSAIDs like Ibuprofen can raise blood pressure and reduce the effect of your BP medicines.',
   },
   {
     condition: 'kidney',

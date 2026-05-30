@@ -143,9 +143,6 @@ export function ProfileScreen({
               </button>
             )}
 
-            <p className="mt-3 pt-3 border-t border-[#FDE68A] text-[12px]" style={{ color: '#1B4332' }}>
-              Discuss any concerns with your doctor or pharmacist →
-            </p>
           </div>
         )}
 
