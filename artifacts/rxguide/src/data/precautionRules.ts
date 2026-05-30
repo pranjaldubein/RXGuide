@@ -4,6 +4,11 @@ export interface PrecautionRule {
   text: string;
 }
 
+export interface ConditionCaution {
+  condition: string;
+  text: string;
+}
+
 export const precautionRules: PrecautionRule[] = [
   {
     condition: 'kidney',
@@ -44,5 +49,32 @@ export const precautionRules: PrecautionRule[] = [
     condition: 'diabetes',
     medicine: 'prednisolone',
     text: 'Steroids like Prednisolone can raise blood sugar significantly. Monitor levels closely.',
+  },
+];
+
+export const conditionCautions: ConditionCaution[] = [
+  {
+    condition: 'diabetes',
+    text: 'Avoid self-medicating with steroids or high-dose aspirin without a doctor\'s guidance — both can raise blood sugar.',
+  },
+  {
+    condition: 'bp',
+    text: 'NSAIDs like Ibuprofen can raise blood pressure and reduce the effect of your BP medicines. Prefer Paracetamol for pain.',
+  },
+  {
+    condition: 'kidney',
+    text: 'Avoid high doses of Vitamin C supplements — they can worsen kidney stones. Also limit long-term NSAID use.',
+  },
+  {
+    condition: 'liver',
+    text: 'Paracetamol should be used at the lowest effective dose. Avoid alcohol-containing tonics and health drinks.',
+  },
+  {
+    condition: 'thyroid',
+    text: 'Antacids and calcium supplements can interfere with thyroid medicine absorption. Take them at least 4 hours apart.',
+  },
+  {
+    condition: 'arthritis',
+    text: 'Long-term NSAID use can affect kidney function and stomach lining. Discuss safer pain relief options with your doctor.',
   },
 ];

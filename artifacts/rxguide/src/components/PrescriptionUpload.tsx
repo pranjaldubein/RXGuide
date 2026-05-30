@@ -5,6 +5,7 @@ interface PrescriptionUploadProps {
   onBack: () => void;
   onMedicineSelect: () => void;
   onSearchByName: (name: string) => void;
+  onMedicinesExtracted?: (medicines: Array<{ brandName: string; genericName: string; indication: string }>) => void;
 }
 
 interface MedicineItem {
@@ -26,7 +27,7 @@ const mockMedicines: MedicineItem[] = [
   { brand: "Omeprazole 20mg", generic: "Omeprazole", confident: true },
 ];
 
-export function PrescriptionUpload({ onBack, onMedicineSelect, onSearchByName }: PrescriptionUploadProps) {
+export function PrescriptionUpload({ onBack, onMedicineSelect, onSearchByName, onMedicinesExtracted }: PrescriptionUploadProps) {
   const [extracted, setExtracted] = useState(false);
   const [cardStates, setCardStates] = useState<CardState[]>(
     mockMedicines.map(m => ({ notFound: false, editing: false, editValue: m.brand, skipped: false }))
@@ -73,7 +74,12 @@ export function PrescriptionUpload({ onBack, onMedicineSelect, onSearchByName }:
         {!extracted ? (
           <button
             data-testid="button-simulate-ocr"
-            onClick={() => setExtracted(true)}
+            onClick={() => {
+              setExtracted(true);
+              onMedicinesExtracted?.(
+                mockMedicines.map((m) => ({ brandName: m.brand, genericName: m.generic, indication: 'As prescribed' }))
+              );
+            }}
             className="w-full bg-[#1D6FE8] text-white font-medium py-3.5 rounded-[12px] flex items-center justify-center"
           >
             Extract medicines from prescription

@@ -1,5 +1,6 @@
-import { ChevronLeft } from 'lucide-react';
-import { useProfile } from '../context/ProfileContext';
+import { useRef } from 'react';
+import { ChevronLeft, Search, Upload, ChevronRight } from 'lucide-react';
+import { useProfile, SavedMedicine } from '../context/ProfileContext';
 import { usePrecautions } from '../hooks/usePrecautions';
 
 interface ProfileScreenProps {
@@ -8,6 +9,9 @@ interface ProfileScreenProps {
   onEditConditions: () => void;
   onEditReactions: () => void;
   onEditMedicines: () => void;
+  onSearchClick: () => void;
+  onUploadClick: () => void;
+  onMedicineSelect: (medicine: SavedMedicine) => void;
 }
 
 export function ProfileScreen({
@@ -16,14 +20,23 @@ export function ProfileScreen({
   onEditConditions,
   onEditReactions,
   onEditMedicines,
+  onSearchClick,
+  onUploadClick,
+  onMedicineSelect,
 }: ProfileScreenProps) {
   const { profile, logout } = useProfile();
+  const medicinesRef = useRef<HTMLDivElement>(null);
+  const precautions = usePrecautions(profile);
+  const isModeA = precautions.length > 0 && precautions.every((p) => p.mode === 'condition');
 
   const handleLogout = () => {
     logout();
     onLogout();
   };
-  const precautions = usePrecautions(profile);
+
+  const scrollToMedicines = () => {
+    medicinesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="bg-[#F3F4F6] min-h-[calc(100vh-72px)] flex flex-col">
@@ -39,6 +52,26 @@ export function ProfileScreen({
       </div>
 
       <div className="flex-1 p-4 space-y-3 overflow-y-auto pb-6">
+
+        {/* Quick actions bar */}
+        <div className="flex gap-2">
+          <button
+            onClick={onSearchClick}
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-[10px] px-2 py-2.5 border text-[13px] font-medium"
+            style={{ background: '#F0FDF4', borderColor: '#BBF7D0', color: '#14532D' }}
+          >
+            <Search className="w-4 h-4 flex-shrink-0" />
+            Search a medicine
+          </button>
+          <button
+            onClick={onUploadClick}
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-[10px] px-2 py-2.5 border text-[13px] font-medium"
+            style={{ background: '#EFF6FF', borderColor: '#BFDBFE', color: '#1E40AF' }}
+          >
+            <Upload className="w-4 h-4 flex-shrink-0" />
+            Upload prescription
+          </button>
+        </div>
 
         {/* Section 1 — Health conditions */}
         <div className="bg-white rounded-[12px] p-4 border border-gray-100">
@@ -72,8 +105,55 @@ export function ProfileScreen({
           )}
         </div>
 
-        {/* Section 2 — My medicines */}
-        <div className="bg-white rounded-[12px] p-4 border border-gray-100">
+        {/* Section 2 — Precautions (above My medicines) */}
+        {precautions.length > 0 && (
+          <div
+            className="rounded-[12px] p-4 border"
+            style={{ background: '#FFFBEB', borderColor: '#FDE68A' }}
+          >
+            <div className="flex items-center gap-1.5 mb-3">
+              <span>⚠️</span>
+              <span className="text-[13px] font-semibold text-[#92400E]">
+                {isModeA ? 'Cautions for your conditions' : 'Personalised precautions'}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {precautions.map((p, i) => (
+                <div key={i}>
+                  {i > 0 && <div className="border-t border-[#FDE68A] mb-3" />}
+                  <p className="text-[12px] text-[#92400E] leading-[1.5]">{p.text}</p>
+                  {p.mode === 'medicine' && p.medicineName && (
+                    <p className="text-[11px] text-[#B45309] mt-1">
+                      {p.medicineName} · {p.conditionName}
+                    </p>
+                  )}
+                  {p.mode === 'condition' && (
+                    <p className="text-[11px] text-[#B45309] mt-1 capitalize">{p.conditionName}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {isModeA && (
+              <button
+                onClick={scrollToMedicines}
+                className="mt-3 flex items-center gap-1 text-[12px] font-medium"
+                style={{ color: '#92400E' }}
+              >
+                Add your medicines to see specific precautions
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            <p className="mt-3 pt-3 border-t border-[#FDE68A] text-[12px]" style={{ color: '#1B4332' }}>
+              Discuss any concerns with your doctor or pharmacist →
+            </p>
+          </div>
+        )}
+
+        {/* Section 3 — My medicines */}
+        <div ref={medicinesRef} className="bg-white rounded-[12px] p-4 border border-gray-100">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[13px] text-[#6B8099] font-medium">My medicines</span>
             <button onClick={onEditMedicines} className="text-[13px] font-medium" style={{ color: '#1B4332' }}>
@@ -85,7 +165,11 @@ export function ProfileScreen({
           ) : (
             <div className="space-y-2">
               {profile.medicines.map((m, i) => (
-                <div key={i} className="flex items-center gap-2 bg-[#F9FAFB] rounded-[10px] px-3 py-2.5">
+                <button
+                  key={i}
+                  onClick={() => onMedicineSelect(m)}
+                  className="w-full text-left flex items-center gap-2 bg-[#F9FAFB] rounded-[10px] px-3 py-2.5 hover:bg-[#F0FDF4] transition-colors"
+                >
                   <div className="flex-1 min-w-0">
                     <div className="text-[14px] font-medium text-[#1B4332]">{m.brandName}</div>
                     <div className="text-[12px] text-[#6B8099]">{m.genericName} · {m.indication}</div>
@@ -104,7 +188,8 @@ export function ProfileScreen({
                       </span>
                     )}
                   </div>
-                </div>
+                  <ChevronRight className="w-4 h-4 text-[#6B8099] flex-shrink-0" />
+                </button>
               ))}
             </div>
           )}
@@ -116,28 +201,6 @@ export function ProfileScreen({
             <span>+</span> Add new medicine
           </button>
         </div>
-
-        {/* Section 3 — Precautions (conditional) */}
-        {precautions.length > 0 && (
-          <div className="space-y-2">
-            {precautions.map((p, i) => (
-              <div
-                key={i}
-                className="rounded-[8px] p-[12px] border"
-                style={{ background: '#FFFBEB', borderColor: '#FDE68A' }}
-              >
-                <div className="flex items-center gap-1.5 mb-1">
-                  <span>⚠️</span>
-                  <span className="text-[13px] font-medium text-[#92400E]">Precaution for you</span>
-                </div>
-                <p className="text-[12px] text-[#92400E] leading-[1.5]">{p.text}</p>
-                <p className="text-[11px] text-[#6B8099] mt-1">
-                  {p.medicineName} · {p.conditionName}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
 
         {/* Section 4 — Bad reactions */}
         <div className="bg-white rounded-[12px] p-4 border border-gray-100">
