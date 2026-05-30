@@ -9,7 +9,7 @@ export function Header({ onHome }: HeaderProps) {
   const [lang, setLang] = useState<"EN" | "HI">("EN");
 
   return (
-    <header className="bg-[#1B4332] px-4 py-4 sticky top-0 z-50 flex items-center justify-between">
+    <header className="bg-[#1B4332] px-4 py-4 flex items-center justify-between">
       <button onClick={onHome} className="flex items-start flex-col text-left">
         <div className="flex items-center gap-2">
           <Pill className="text-[#1D6FE8] w-6 h-6" />
