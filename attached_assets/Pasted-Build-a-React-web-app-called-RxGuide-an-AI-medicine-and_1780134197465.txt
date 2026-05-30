@@ -1,0 +1,157 @@
+Build a React web app called RxGuide — an AI medicine and pharmacy 
+assistant for Indian patients and caregivers.
+
+TECH STACK:
+- React + Vite
+- Tailwind CSS
+- No backend needed yet. Use mock data for medicine results.
+
+DESIGN SYSTEM:
+Font: DM Sans (import from Google Fonts)
+Primary: #1B4332 (forest green)
+Accent: #1D6FE8 (electric blue)
+Generic box: #F0FDF4 bg, #BBF7D0 border, #14532D text
+Warning tags: #FEE2E2 bg, #991B1B text
+Info tags: #EFF6FF bg, #1E40AF text
+Surface pills: #F0F4F8 bg, #1B4332 text
+Debug panel: #F8FAFC bg, monospace font
+Border radius: 12px cards, 8px chips, 20px pill badges
+No shadows. No gradients. Flat surfaces only.
+Focus ring on inputs: 0 0 0 3px rgba(29,111,232,0.12)
+
+---
+
+SCREENS TO BUILD:
+
+SCREEN 1: Landing / Search
+- Header bar: forest green #1B4332, pill icon logo mark in electric 
+  blue #1D6FE8, app name "RxGuide" in white, subtitle 
+  "Jan Aushadhi partner" in #6EE7B7, EN / हिंदी toggle buttons 
+  top right
+- Search input below header: 1.5px forest green border, search icon 
+  left, placeholder "Search medicine name (e.g. Crocin, Metformin...)", 
+  focus ring electric blue
+- Upload prescription button below search: dashed border #B8C8D8, 
+  upload icon in electric blue, label "Upload prescription image", 
+  light grey background
+- When user types in search and hits enter or clicks search: show 
+  Screen 2 (Medicine Info Card)
+- When user clicks upload: show Screen 3 (Prescription Upload)
+
+SCREEN 2: Medicine Info Card
+Use this mock data object when any medicine is searched:
+
+const mockMedicine = {
+  brandName: "Crocin 500mg",
+  genericName: "Paracetamol",
+  category: "Analgesic",
+  drugCode: "001",
+  usedFor: "Fever and mild to moderate pain relief",
+  dosage: "1–2 tablets every 4–6 hours. Max 8 tablets per day.",
+  sideEffects: ["Nausea", "Skin rash", "Headache"],
+  seriousSideEffects: ["Liver damage if overdosed"],
+  janAushadhi: {
+    name: "Paracetamol 500mg",
+    code: "PMBJP #001",
+    mrp: 1.20,
+    brandedMrp: 4.50,
+    saving: 73
+  }
+}
+
+Card layout:
+- Card header: #1B4332 bg, brand name white 17px, generic + category 
+  in #6EE7B7 12px, drug code badge electric blue #1D6FE8 top right
+- Two info pills side by side: "Used for" and "Standard dose", 
+  #F0F4F8 bg, label 10px uppercase #6B8099, value 13px #1B4332
+- Side effects section: blue tags #EFF6FF + #1E40AF for normal, 
+  red tags #FEE2E2 + #991B1B for serious
+- Jan Aushadhi generic box: #F0FDF4 bg, #BBF7D0 border, generic name 
+  + PMBJP code top row, price ₹1.20/tab left, strikethrough branded 
+  price ₹4.50/tab, "Save 73%" badge in electric blue #1D6FE8 right
+- Primary button: "Find nearest Jan Aushadhi Kendra" forest green bg, 
+  white text, map pin icon
+- Secondary button: "Search another medicine" transparent bg, electric 
+  blue border and text, search icon
+- Disclaimer box: #EFF6FF bg, #BFDBFE border, info icon electric blue, 
+  text "For general awareness only. Always follow your doctor's or 
+  pharmacist's advice before taking any medicine." in #1E40AF 12px
+- Debug panel below card: #F8FAFC bg, label "AI precision mode" with 
+  settings icon, two toggle buttons "Precise 0.1" and "Balanced 0.2" 
+  (Precise active by default in electric blue, inactive outlined), 
+  monospace chips showing: similarity: 0.91 | drug_code: 001 | 
+  source: PMBJP 2025 | temp: 0.1
+
+SCREEN 3: Prescription Upload
+- Back button top left
+- Heading "Upload your prescription"
+- Large dashed upload zone: centered, upload icon electric blue, 
+  label "Tap to upload or drag prescription image", subtext 
+  "Supports JPG, PNG, PDF"
+- Below upload zone: show a mock extracted medicine list after 
+  "upload" (simulate with a button "Simulate OCR extraction"):
+  Show 3 medicines as selectable cards:
+  1. Crocin 500mg — Paracetamol
+  2. Metformin 500mg — Antidiabetic  
+  3. Omeprazole 20mg — Antacid
+- Each card: white bg, green left border #1B4332 3px, medicine name 
+  bold, generic name muted, arrow right icon
+- Tapping any card navigates to Screen 2 with that medicine's mock data
+- Confidence indicator below list: "OCR confidence: High" in green 
+  badge, subtext "3 medicines detected"
+
+SCREEN 4: Kendra Finder
+- Triggered when "Find nearest Jan Aushadhi Kendra" is clicked
+- Back button top left
+- Heading "Jan Aushadhi Kendras near you"
+- Pincode input field with "Search" button in forest green
+- Mock result list of 3 Kendras:
+  1. Jan Aushadhi Kendra, Andheri West — 0.8 km — Open now
+  2. PMBJP Store, Goregaon East — 1.4 km — Open now
+  3. Jan Aushadhi Kendra, Malad — 2.1 km — Closes at 9pm
+- Each result: store icon, name bold, distance badge electric blue, 
+  open/closed status green or amber
+- Placeholder map area: #F0F4F8 bg, 200px height, centered text 
+  "Map view — integrate Google Maps API here" in muted grey
+
+---
+
+NAVIGATION:
+- All screens are single page, no routing library needed
+- Use React state to switch between screens
+- Back buttons return to previous screen
+- "Search another medicine" resets to Screen 1
+
+---
+
+SELF-MEDICATION GUARDRAIL:
+If search input contains words like "fever", "cold", "pain", 
+"cough", "headache", "suggest", "recommend", "should I take":
+- Do not show medicine card
+- Show a guardrail message instead:
+  Box with warning icon, amber border #FDE68A, bg #FFFBEB
+  Text: "RxGuide can't recommend medicines for symptoms. 
+  Please consult a doctor or visit your nearest Jan Aushadhi 
+  Kendra where a pharmacist can help."
+  Button: "Find nearest Kendra" in forest green
+
+---
+
+COMPONENT STRUCTURE:
+src/
+  components/
+    Header.jsx
+    SearchScreen.jsx
+    MedicineCard.jsx
+    PrescriptionUpload.jsx
+    KendraFinder.jsx
+    DebugPanel.jsx
+    GuardrailMessage.jsx
+  App.jsx
+  index.css (DM Sans import + base styles)
+
+---
+
+Make the app mobile-first. Max width 480px centered on desktop 
+with light grey page background. All components should feel 
+native to a mobile screen.
