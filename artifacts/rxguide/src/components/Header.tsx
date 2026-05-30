@@ -1,12 +1,16 @@
 import { Pill } from "lucide-react";
 import { useState } from "react";
 
-export function Header() {
+interface HeaderProps {
+  onHome: () => void;
+}
+
+export function Header({ onHome }: HeaderProps) {
   const [lang, setLang] = useState<"EN" | "HI">("EN");
 
   return (
     <header className="bg-[#1B4332] px-4 py-4 sticky top-0 z-50 flex items-center justify-between">
-      <div className="flex items-start flex-col">
+      <button onClick={onHome} className="flex items-start flex-col text-left">
         <div className="flex items-center gap-2">
           <Pill className="text-[#1D6FE8] w-6 h-6" />
           <span className="text-white text-[20px] font-bold tracking-tight">RxGuide</span>
@@ -14,7 +18,7 @@ export function Header() {
         <span className="text-[#6EE7B7] text-[12px] font-medium tracking-wide pl-8">
           Jan Aushadhi partner
         </span>
-      </div>
+      </button>
       
       <div className="flex items-center gap-2">
         <button 

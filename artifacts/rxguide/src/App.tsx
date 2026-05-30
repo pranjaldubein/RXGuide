@@ -35,7 +35,7 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-[#F3F4F6] flex justify-center">
       <div className="w-full max-w-[480px] bg-white min-h-screen relative shadow-sm flex flex-col">
-        <Header />
+        <Header onHome={() => setScreen('search')} />
         
         <div className="flex-1 bg-[#F3F4F6]">
           {screen === 'search' && (
