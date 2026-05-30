@@ -1,0 +1,381 @@
+# RxGuide — Replit Build Prompt
+## Login Flow + Home Page Update
+
+---
+
+## Context
+
+RxGuide is a mobile-first React + Vite + TypeScript web app for Indian patients and caregivers. It helps users look up medicines, find Jan Aushadhi generic alternatives, and understand precautions based on their health profile.
+
+The app already has 4 screens:
+- Screen 1: Search (home)
+- Screen 2: Medicine card
+- Screen 3: Prescription upload
+- Screen 4: Kendra finder
+
+You are adding a **login system and personalisation layer** on top of the existing app.
+
+---
+
+## What to build
+
+### 1. Home page — two changes
+
+**A. Login button in header**
+
+Add a login/profile button to the top-right of the existing forest green header.
+
+- If logged out: show a `<i class="ti ti-user" />` icon + "Login" text in white, small (13px). Tapping opens the login bottom sheet.
+- If logged in: show a small circular avatar with the user's initials in white on a slightly lighter green (#2D6A4F). Tapping opens the profile screen.
+
+**B. Hero illustration in the blank space below the header, above the search bar**
+
+Add a hero section between the header and the search input. This is currently blank space. Fill it with:
+
+- A flat SVG illustration. Style: clean, minimal, Indian health context.
+- Suggested scene: a hand holding a prescription slip, a pill strip, and a small Jan Aushadhi Kendra storefront icon — all in the RxGuide colour palette (forest green, white, electric blue accents).
+- Below the illustration: one line of copy in 15px DM Sans, color #6B8099 — `"Look up any medicine. Find a cheaper generic."`
+- The illustration should be roughly 160px tall, full width of the card, no background fill (transparent).
+- Keep it lightweight — inline SVG, no external image dependency.
+
+---
+
+### 2. Login flow — bottom sheet pattern
+
+All login screens appear as **bottom sheets** sliding up from the bottom of the screen. They do NOT navigate away from the home page. Use a semi-transparent dark overlay behind the sheet.
+
+Sheet styling:
+- Background: #FFFFFF
+- Border radius top-left + top-right: 20px
+- Padding: 24px 20px
+- Max width: 480px centered (matches app width)
+- A small drag handle bar at the top (32px wide, 4px tall, #E5E7EB, centered)
+
+---
+
+#### Sheet 1 — Phone login
+
+Fields:
+- Label: "Mobile number"
+- Two inputs side by side: country code (+91, fixed, 56px wide, grey text) + phone number input (flex: 1)
+- Input styling: border 0.5px #D1D5DB, border-radius 8px, padding 10px 12px, font-size 14px
+
+Button:
+- "Send OTP" — full width, background #1B4332, color white, border-radius 20px, padding 11px, font-size 14px, font-weight 500
+
+Below button:
+- 12px muted text centered: "No account needed — we create one for you"
+
+Validation:
+- Phone must be exactly 10 digits
+- Show inline error in #991B1B if invalid on tap
+
+---
+
+#### Sheet 2 — OTP verify
+
+Show: "OTP sent to +91 XXXXXXXXXX" in 13px muted text
+
+OTP input:
+- 6 individual boxes in a row, gap 8px
+- Each box: 44px wide × 48px tall, border 0.5px #D1D5DB, border-radius 8px, text-align center, font-size 20px, font-weight 500
+- On fill: border changes to #1B4332
+- Auto-advance focus to next box on input
+- Auto-submit when all 6 filled
+
+Resend:
+- "Resend OTP in 0:42" — countdown timer in 12px muted text
+- After countdown: "Resend OTP" becomes a tappable link in #1B4332
+
+Button: "Verify & continue" — same style as Send OTP button
+
+On success: close sheet, open health profile sheet (Sheet 3) if first-time user. If returning user, close sheet and update header to profile avatar.
+
+---
+
+#### Sheet 3 — Health conditions (Step 1 of 3)
+
+Progress: 3 dots at top, first dot filled #1B4332, others #D1D5DB
+
+Title: "Any health conditions?" — 17px, font-weight 500
+Subtitle: "Select all that apply. Helps us show relevant precautions — not medical advice." — 13px, #6B8099
+
+Two chip groups:
+
+**Common conditions** (section label 13px #6B8099)
+Chips: Sugar / Diabetes, BP / Blood pressure, Thyroid, Heart condition, Asthma, Arthritis
+
+**Organ-related** (section label)
+Chips: Kidney stones, Kidney disease, Hep B / Liver, Fatty liver
+
+Chip styling (unselected): background #FFFFFF, border 0.5px #D1D5DB, color #111827, border-radius 20px, padding 6px 12px, font-size 13px
+
+Chip styling (selected — common): background #F0FDF4, border 0.5px #BBF7D0, color #14532D
+
+Chip styling (selected — organ): background #FFFBEB, border 0.5px #FDE68A, color #92400E
+
+"Add a condition not listed" — text with + icon, color #1B4332, 13px, tappable (opens a plain text input inline)
+
+Info box below chips:
+- Background #EFF6FF, border 0.5px #BFDBFE, border-radius 8px, padding 10px 12px
+- Text 12px #1E40AF: "ℹ️ These are self-reported. RxGuide uses this only to highlight existing drug warnings — not to diagnose or advise."
+
+Buttons: "Continue" (primary) + "Skip for now" (ghost, border #1B4332, color #1B4332)
+
+---
+
+#### Sheet 4 — Bad reactions (Step 2 of 3)
+
+Progress: second dot active
+
+Title: "Ever had a bad reaction?"
+Subtitle: "Rash, swelling, difficulty breathing after taking a medicine? Add it here."
+
+Input: plain text field — "e.g. Penicillin, Aspirin..."
+
+Reaction type chips (single select): Rash / itching, Swelling, Breathing issue, Vomiting, Other
+
+"Add reaction" — ghost button
+
+If reactions added: show them as small dismissable tags (medicine name + reaction type) above the input
+
+Divider line, then: "Nothing to add right now" in 13px muted centered
+
+Buttons: "Continue" (primary) + "Skip" (ghost)
+
+---
+
+#### Sheet 5 — Existing medications (Step 3 of 3)
+
+Progress: third dot active
+
+Title: "Medicines you take regularly"
+Subtitle: "We'll find Jan Aushadhi generics for each."
+
+Search input at top: "Search medicine name..." with search icon. Uses existing Fuse.js medicine search logic. Tapping a result adds it to the list below.
+
+Added medicine rows:
+- Medicine brand name (14px, font-weight 500) + generic name + indication (12px, #6B8099)
+- Right side: if Jan Aushadhi generic found → green badge "Jan Aushadhi" + price comparison "₹18 → ₹4/strip"
+- If no clear generic: amber badge "Check with doctor"
+- Delete icon (ti-x) on far right to remove
+
+"Add another medicine" — row with + icon, #1B4332, 13px
+
+Button: "Save & go to my profile" (primary, full width)
+
+On save: store profile in localStorage. Close sheet. Update header to show profile avatar. Show a brief toast: "Profile saved ✓" (green tint, bottom of screen, auto-dismiss 2.5s).
+
+---
+
+### 3. Profile screen — full page (not a sheet)
+
+Triggered by tapping the profile avatar in the header. Replaces the home screen (pushes onto the navigation stack, back arrow returns to home).
+
+Header: same forest green, left arrow back button, "My profile" title
+
+Body sections (cards, same white card + 12px border-radius style):
+
+**Section 1 — Health conditions**
+- Label "Health conditions" in 13px muted
+- Display selected chips (same green/amber chip styling as selection screen)
+- "Edit" link top right (13px, #1B4332) — reopens Sheet 3
+
+**Section 2 — My medicines**
+- Label "My medicines"
+- List of added medicines, same row format as Sheet 5
+- "Edit" link reopens Sheet 5
+- "Add new medicine" row with + icon
+
+**Section 3 — Precautions for you**
+Only show this section if the user has both health conditions AND medicines saved, AND at least one precaution matches.
+
+Card styling: Warning bg #FFFBEB, border #FDE68A, border-radius 8px, padding 12px
+
+Header row: ⚠️ icon + "Precaution for you" in 13px font-weight 500, color #92400E
+
+Precaution text: 12px, #92400E, line-height 1.5
+
+**Precaution engine — build with a clean abstraction so Gemini can replace it later:**
+
+Create a `usePrecautions(profile: UserProfile)` hook that returns `PrecautionResult[]`.
+
+```ts
+interface PrecautionResult {
+  medicineName: string;
+  conditionName: string;
+  text: string;
+  source: 'local' | 'gemini';  // track where it came from
+}
+```
+
+The hook checks an environment variable `VITE_PRECAUTION_ENGINE`:
+- If `'gemini'` → call the Gemini API (see below)
+- If anything else or undefined → fall back to local rules
+
+**Local rules (default for hackathon):**
+
+Hardcode 8–10 pairs in `src/data/precautionRules.ts`:
+```ts
+{ condition: 'kidney', medicine: 'metformin', text: 'Metformin has a listed caution for kidney conditions. Mention this to your doctor or pharmacist before taking.' },
+{ condition: 'kidney', medicine: 'telmisartan', text: 'ARBs like Telmisartan may require dose adjustment in kidney conditions. Check with your prescriber.' },
+{ condition: 'liver', medicine: 'paracetamol', text: 'Paracetamol should be used with caution in liver disease. Use the lowest effective dose.' },
+{ condition: 'diabetes', medicine: 'metoprolol', text: 'Beta-blockers like Metoprolol can mask symptoms of low blood sugar. Monitor carefully.' },
+{ condition: 'bp', medicine: 'ibuprofen', text: 'NSAIDs like Ibuprofen can raise blood pressure and reduce the effect of BP medicines.' },
+{ condition: 'kidney', medicine: 'ibuprofen', text: 'NSAIDs like Ibuprofen can worsen kidney function. Prefer Paracetamol if pain relief is needed.' },
+{ condition: 'liver', medicine: 'atorvastatin', text: 'Statins like Atorvastatin are used cautiously in liver conditions. Regular monitoring advised.' },
+{ condition: 'diabetes', medicine: 'prednisolone', text: 'Steroids like Prednisolone can raise blood sugar significantly. Monitor levels closely.' },
+```
+
+Match: conditions array includes condition keyword AND medicine generic name includes medicine keyword. Case-insensitive.
+
+**Gemini path (wired but dormant — activate by setting env var):**
+
+When `VITE_PRECAUTION_ENGINE=gemini`, call Gemini Flash 2.0 with this prompt structure:
+
+```ts
+const prompt = `
+You are a clinical pharmacist assistant. A patient has the following health conditions: ${profile.conditions.join(', ')}.
+They are taking these medicines: ${profile.medicines.map(m => m.genericName).join(', ')}.
+
+For each medicine, identify any clinically relevant precautions specific to their conditions.
+Return ONLY a JSON array. No preamble. No markdown. Format:
+[{ "medicineName": "...", "conditionName": "...", "text": "..." }]
+
+Rules:
+- Plain English. No clinical jargon.
+- Never say safe or unsafe. Say "a precaution exists" or "worth discussing with your doctor".
+- Maximum 2 sentences per precaution.
+- Only return precautions that are genuinely relevant. Empty array if none.
+- Never recommend or advise. Only surface documented cautions.
+`
+```
+
+Use the same Gemini API key already in the project (`VITE_GEMINI_API_KEY`). Parse response as JSON, set `source: 'gemini'` on each result.
+
+If Gemini call fails for any reason, silently fall back to local rules. Never show an error state to the user for this feature.
+
+**Section 4 — Bad reactions**
+- Label "Bad reactions noted"
+- List of added reactions as tags (medicine + reaction type)
+- "Edit" link
+
+**Footer strip:**
+- Background #F0FDF4, border-top 0.5px #BBF7D0
+- Text 12px #14532D: "🔒 Stored only on your device · never shared with anyone"
+
+**Logout:**
+- Below all cards: "Log out" in 13px #6B8099, centered, tappable
+- On tap: clear localStorage profile, return to home, header reverts to Login button
+
+---
+
+### 4. Medicine card — precaution integration
+
+When a logged-in user views a medicine card, check if any precaution rules match their profile.
+
+If a match exists, show a precaution banner **above** the action buttons and **below** the interactions/warnings section:
+
+Banner styling:
+- Background #FFFBEB, border 0.5px #FDE68A, border-radius 8px, padding 10px 12px
+- Icon: ⚠️ + label "For your profile" in 13px font-weight 500, #92400E
+- Precaution text in 12px #92400E
+- Small link at bottom: "Discuss with your doctor or pharmacist →" in 12px #1B4332
+
+If no match: do not show the banner. Do not show an empty section.
+
+---
+
+## State management
+
+Use React Context (`ProfileContext`) to store:
+
+```ts
+interface UserProfile {
+  phone: string;
+  conditions: string[];        // e.g. ['diabetes', 'bp', 'kidney stones']
+  medicines: SavedMedicine[];
+  reactions: MedicineReaction[];
+  isLoggedIn: boolean;
+}
+
+interface SavedMedicine {
+  brandName: string;
+  genericName: string;
+  indication: string;
+  janAushadhiAlternative?: {
+    name: string;
+    brandedPrice: number;
+    genericPrice: number;
+  };
+}
+
+interface MedicineReaction {
+  medicineName: string;
+  reactionType: string;
+}
+```
+
+Persist to localStorage on every update. Rehydrate on app load.
+
+---
+
+## Animation
+
+- Bottom sheet: slides up with `transform: translateY(100%) → translateY(0)`, transition 280ms ease-out
+- Overlay: fades in opacity 0 → 0.45, transition 250ms
+- Sheet close: reverse — slide down + fade out, then unmount
+- Profile avatar appearance in header: fade in opacity 0 → 1, 200ms
+- Toast: slides up from bottom, auto-dismiss with fade out
+- Chip selection: background-color transition 150ms
+
+No other animations. Keep it fast and native-feeling.
+
+---
+
+## What NOT to build
+
+- Do not add a dosage calculator
+- Do not add severity ratings to drug interactions
+- Do not add real-time Kendra stock
+- Do not add Hindi translation (toggle stays, translation deferred)
+- Do not add social login (Google, Facebook) — phone + OTP only
+- Do not send real OTPs — simulate with hardcoded OTP `123456` for demo, show a note in the UI: "Demo mode: use OTP 123456"
+
+---
+
+## File structure hint
+
+```
+src/
+  context/
+    ProfileContext.tsx       ← new
+  components/
+    Header.tsx               ← modify (add login button / avatar)
+    HomeHero.tsx             ← new (SVG illustration + tagline)
+    LoginSheet.tsx           ← new (orchestrates all 5 login sheets)
+    ProfileScreen.tsx        ← new
+    PrecautionBanner.tsx     ← new (used inside MedicineCard)
+  hooks/
+    useProfile.ts            ← new (consumes ProfileContext)
+    usePrecautions.ts        ← new (matches conditions × medicines)
+  data/
+    precautionRules.ts       ← new (hardcoded rules array)
+```
+
+---
+
+## Acceptance criteria
+
+- [ ] Login button visible in header when logged out
+- [ ] All 5 login sheets open/close correctly with animation
+- [ ] OTP `123456` verifies successfully in demo mode
+- [ ] Health condition chips save correctly, green/amber distinction maintained
+- [ ] Existing medicines search uses Fuse.js, Jan Aushadhi generic + price shown inline
+- [ ] Profile saved to localStorage, survives page refresh
+- [ ] Profile screen shows all 4 sections correctly
+- [ ] Precaution banner appears on medicine card when profile has a matching rule
+- [ ] Home page hero illustration renders (inline SVG, no broken images)
+- [ ] Logout clears profile and reverts header
+- [ ] No TypeScript errors
+- [ ] Mobile layout correct at 375px and 480px viewport widths
