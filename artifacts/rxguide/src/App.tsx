@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Header } from "./components/Header";
+import { SearchScreen } from "./components/SearchScreen";
+import { MedicineCard } from "./components/MedicineCard";
+import { PrescriptionUpload } from "./components/PrescriptionUpload";
+import { KendraFinder } from "./components/KendraFinder";
+
+const queryClient = new QueryClient();
+
+export type Screen = 'search' | 'medicineCard' | 'prescriptionUpload' | 'kendraFinder';
+
+const mockMedicine = {
+  brandName: "Crocin 500mg",
+  genericName: "Paracetamol",
+  category: "Analgesic",
+  drugCode: "001",
+  usedFor: "Fever and mild to moderate pain relief",
+  dosage: "1–2 tablets every 4–6 hours. Max 8 tablets per day.",
+  sideEffects: ["Nausea", "Skin rash", "Headache"],
+  seriousSideEffects: ["Liver damage if overdosed"],
+  janAushadhi: {
+    name: "Paracetamol 500mg",
+    code: "PMBJP #001",
+    mrp: 1.20,
+    brandedMrp: 4.50,
+    saving: 73
+  }
+};
+
+function AppContent() {
+  const [screen, setScreen] = useState<Screen>('search');
+
+  return (
+    <div className="min-h-screen bg-[#F3F4F6] flex justify-center">
+      <div className="w-full max-w-[480px] bg-white min-h-screen relative shadow-sm flex flex-col">
+        <Header />
+        
+        <div className="flex-1 bg-[#F3F4F6]">
+          {screen === 'search' && (
+            <SearchScreen 
+              onSearch={() => setScreen('medicineCard')} 
+              onUploadClick={() => setScreen('prescriptionUpload')}
+              onFindKendra={() => setScreen('kendraFinder')}
+            />
+          )}
+          
+          {screen === 'medicineCard' && (
+            <MedicineCard 
+              medicine={mockMedicine}
+              onBack={() => setScreen('search')}
+              onFindKendra={() => setScreen('kendraFinder')}
+              onSearchAnother={() => setScreen('search')}
+            />
+          )}
+
+          {screen === 'prescriptionUpload' && (
+            <PrescriptionUpload 
+              onBack={() => setScreen('search')}
+              onMedicineSelect={() => setScreen('medicineCard')}
+            />
+          )}
+
+          {screen === 'kendraFinder' && (
+            <KendraFinder 
+              onBack={() => setScreen('medicineCard')}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppContent />
+    </QueryClientProvider>
+  );
+}
+
+export default App;
