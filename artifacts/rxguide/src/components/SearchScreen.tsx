@@ -1,25 +1,34 @@
 import { Search, Upload } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { GuardrailMessage } from "./GuardrailMessage";
 
 interface SearchScreenProps {
   onSearch: (query: string) => void;
   onUploadClick: () => void;
   onFindKendra: () => void;
+  initialQuery?: string;
+  autoFocus?: boolean;
 }
 
-export function SearchScreen({ onSearch, onUploadClick, onFindKendra }: SearchScreenProps) {
-  const [query, setQuery] = useState("");
+export function SearchScreen({ onSearch, onUploadClick, onFindKendra, initialQuery = "", autoFocus = false }: SearchScreenProps) {
+  const [query, setQuery] = useState(initialQuery);
   const [showGuardrail, setShowGuardrail] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (autoFocus) {
+      setTimeout(() => inputRef.current?.focus(), 50);
+    }
+  }, []);
 
   const guardrailWords = ["fever", "cold", "pain", "cough", "headache", "suggest", "recommend", "should i take"];
 
   const handleSearch = () => {
     if (!query.trim()) return;
-    
+
     const lowerQuery = query.toLowerCase();
     const hitGuardrail = guardrailWords.some(word => lowerQuery.includes(word));
-    
+
     if (hitGuardrail) {
       setShowGuardrail(true);
     } else {
@@ -34,6 +43,12 @@ export function SearchScreen({ onSearch, onUploadClick, onFindKendra }: SearchSc
     }
   };
 
+  const handleSearchByName = () => {
+    setQuery("");
+    setShowGuardrail(false);
+    setTimeout(() => inputRef.current?.focus(), 50);
+  };
+
   return (
     <div className="p-4 space-y-4">
       <div className="relative">
@@ -41,6 +56,7 @@ export function SearchScreen({ onSearch, onUploadClick, onFindKendra }: SearchSc
           <Search className="text-[#6B8099] w-5 h-5" />
         </div>
         <input
+          ref={inputRef}
           data-testid="input-search"
           type="text"
           value={query}
@@ -50,7 +66,7 @@ export function SearchScreen({ onSearch, onUploadClick, onFindKendra }: SearchSc
           placeholder="Search medicine name (e.g. Crocin, Metformin...)"
           style={{ boxShadow: query ? '0 0 0 3px rgba(29,111,232,0.12)' : 'none' }}
         />
-        <button 
+        <button
           data-testid="button-search"
           onClick={handleSearch}
           className="absolute inset-y-0 right-0 pr-3 flex items-center"
@@ -60,7 +76,10 @@ export function SearchScreen({ onSearch, onUploadClick, onFindKendra }: SearchSc
       </div>
 
       {showGuardrail && (
-        <GuardrailMessage onFindKendra={onFindKendra} />
+        <GuardrailMessage
+          onFindKendra={onFindKendra}
+          onSearchByName={handleSearchByName}
+        />
       )}
 
       <button

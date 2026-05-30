@@ -30,41 +30,53 @@ const mockMedicine = {
 
 function AppContent() {
   const [screen, setScreen] = useState<Screen>('search');
+  const [searchInitialQuery, setSearchInitialQuery] = useState("");
+  const [searchAutoFocus, setSearchAutoFocus] = useState(false);
   const isJudgeMode = new URLSearchParams(window.location.search).get('mode') === 'judge';
+
+  const goToSearch = (query = "", autoFocus = false) => {
+    setSearchInitialQuery(query);
+    setSearchAutoFocus(autoFocus);
+    setScreen('search');
+  };
 
   return (
     <div className="min-h-screen bg-[#F3F4F6] flex justify-center">
       <div className="w-full max-w-[480px] bg-white min-h-screen relative shadow-sm flex flex-col">
-        <Header onHome={() => setScreen('search')} />
-        
+        <Header onHome={() => goToSearch()} />
+
         <div className="flex-1 bg-[#F3F4F6]">
           {screen === 'search' && (
-            <SearchScreen 
-              onSearch={() => setScreen('medicineCard')} 
+            <SearchScreen
+              onSearch={() => setScreen('medicineCard')}
               onUploadClick={() => setScreen('prescriptionUpload')}
               onFindKendra={() => setScreen('kendraFinder')}
+              initialQuery={searchInitialQuery}
+              autoFocus={searchAutoFocus}
             />
           )}
-          
+
           {screen === 'medicineCard' && (
-            <MedicineCard 
+            <MedicineCard
               medicine={mockMedicine}
               isJudgeMode={isJudgeMode}
-              onBack={() => setScreen('search')}
+              onBack={() => goToSearch()}
               onFindKendra={() => setScreen('kendraFinder')}
-              onSearchAnother={() => setScreen('search')}
+              onSearchAnother={() => goToSearch()}
+              onSearchAgain={() => goToSearch('', true)}
             />
           )}
 
           {screen === 'prescriptionUpload' && (
-            <PrescriptionUpload 
-              onBack={() => setScreen('search')}
+            <PrescriptionUpload
+              onBack={() => goToSearch()}
               onMedicineSelect={() => setScreen('medicineCard')}
+              onSearchByName={(name) => goToSearch(name, true)}
             />
           )}
 
           {screen === 'kendraFinder' && (
-            <KendraFinder 
+            <KendraFinder
               onBack={() => setScreen('medicineCard')}
             />
           )}

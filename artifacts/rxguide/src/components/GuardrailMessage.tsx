@@ -1,10 +1,11 @@
-import { AlertTriangle, MapPin } from "lucide-react";
+import { AlertTriangle, MapPin, Search } from "lucide-react";
 
 interface GuardrailMessageProps {
   onFindKendra: () => void;
+  onSearchByName: () => void;
 }
 
-export function GuardrailMessage({ onFindKendra }: GuardrailMessageProps) {
+export function GuardrailMessage({ onFindKendra, onSearchByName }: GuardrailMessageProps) {
   return (
     <div className="bg-[#FFFBEB] border-[1.5px] border-[#FDE68A] rounded-[12px] p-4 mt-4">
       <div className="flex items-start gap-3">
@@ -15,10 +16,17 @@ export function GuardrailMessage({ onFindKendra }: GuardrailMessageProps) {
           </p>
           <button
             onClick={onFindKendra}
-            className="w-full bg-[#1B4332] text-white font-medium py-3 rounded-[12px] flex items-center justify-center gap-2"
+            className="w-full bg-[#1B4332] text-white font-medium py-3 rounded-[12px] flex items-center justify-center gap-2 mb-2"
           >
             <MapPin className="w-5 h-5" />
             Find nearest Kendra
+          </button>
+          <button
+            onClick={onSearchByName}
+            className="w-full border-[1.5px] border-[#1D6FE8] text-[#1D6FE8] font-medium py-3 rounded-[12px] flex items-center justify-center gap-2"
+          >
+            <Search className="w-5 h-5" />
+            Search by medicine name instead
           </button>
         </div>
       </div>

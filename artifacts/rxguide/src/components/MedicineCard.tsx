@@ -6,6 +6,7 @@ interface MedicineCardProps {
   onBack: () => void;
   onFindKendra: () => void;
   onSearchAnother: () => void;
+  onSearchAgain: () => void;
   isJudgeMode: boolean;
   medicine: {
     brandName: string;
@@ -26,7 +27,7 @@ interface MedicineCardProps {
   };
 }
 
-export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMode, medicine }: MedicineCardProps) {
+export function MedicineCard({ onBack, onFindKendra, onSearchAnother, onSearchAgain, isJudgeMode, medicine }: MedicineCardProps) {
   const [copied, setCopied] = useState(false);
   const [showDebug, setShowDebug] = useState(isJudgeMode);
 
@@ -48,20 +49,30 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMod
 
   return (
     <div className="bg-white min-h-[calc(100vh-72px)] flex flex-col">
-      <div className="px-4 py-3 flex items-center border-b border-gray-100">
-        <button 
-          data-testid="button-back-search"
-          onClick={onBack}
-          className="p-1 -ml-1 text-[#1B4332] hover:bg-gray-100 rounded-full"
+      <div className="px-4 py-3 flex items-center justify-between border-b border-gray-100">
+        <div className="flex items-center">
+          <button
+            data-testid="button-back-search"
+            onClick={onBack}
+            className="p-1 -ml-1 text-[#1B4332] hover:bg-gray-100 rounded-full"
+          >
+            <ChevronLeft className="w-6 h-6" />
+          </button>
+          <h2 className="ml-2 font-semibold text-[#1B4332] text-lg">Medicine Details</h2>
+        </div>
+        <button
+          data-testid="button-toggle-debug"
+          onClick={() => setShowDebug(d => !d)}
+          className={`p-1.5 rounded-full transition-colors ${showDebug ? 'bg-[#1D6FE8] text-white' : 'text-[#6B8099] hover:bg-gray-100'}`}
+          title="Toggle debug panel"
         >
-          <ChevronLeft className="w-6 h-6" />
+          <Settings2 className="w-4 h-4" />
         </button>
-        <h2 className="ml-2 font-semibold text-[#1B4332] text-lg">Medicine Details</h2>
       </div>
 
       <div className="p-4 flex-1 space-y-6">
         <div data-testid="card-medicine" className="bg-white rounded-[12px] border border-gray-100 overflow-hidden">
-          
+
           <div className="bg-[#1B4332] p-4 pr-4 flex items-start justify-between gap-2">
             <div className="min-w-0">
               <h3 className="text-white text-[17px] font-semibold mb-1">{medicine.brandName}</h3>
@@ -118,7 +129,7 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMod
                   <div className="text-[#14532D] opacity-70 text-[12px] mt-0.5">{medicine.janAushadhi.code}</div>
                 </div>
               </div>
-              
+
               <div className="flex items-center justify-between">
                 <div className="flex items-end gap-3">
                   <div className="text-[#14532D] font-bold text-[24px] leading-none">
@@ -168,10 +179,21 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMod
               </p>
             </div>
 
-            {isJudgeMode ? (
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] text-[#6B8099]">Not the right medicine?</span>
+              <button
+                data-testid="button-search-again"
+                onClick={onSearchAgain}
+                className="text-[12px] text-[#1D6FE8] font-medium"
+              >
+                Search again →
+              </button>
+            </div>
+
+            {showDebug ? (
               <DebugPanel />
             ) : (
-              <div className="flex items-center gap-1.5 mt-2 px-3 py-2 bg-[#F0FDF4] border border-[#BBF7D0] rounded-[8px]">
+              <div className="flex items-center gap-1.5 px-3 py-2 bg-[#F0FDF4] border border-[#BBF7D0] rounded-[8px]">
                 <span className="text-[#16A34A] text-[14px]">✓</span>
                 <span className="text-[12px] text-[#14532D]">Verified from PMBJP 2025 government data</span>
               </div>
