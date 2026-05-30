@@ -1,4 +1,5 @@
-import { ChevronLeft, Info, MapPin, Search } from "lucide-react";
+import { ChevronLeft, Info, MapPin, Search, Share2, Check } from "lucide-react";
+import { useState } from "react";
 import { DebugPanel } from "./DebugPanel";
 
 interface MedicineCardProps {
@@ -26,6 +27,24 @@ interface MedicineCardProps {
 }
 
 export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMode, medicine }: MedicineCardProps) {
+  const [copied, setCopied] = useState(false);
+
+  const shareMessage = `💊 ${medicine.brandName} (${medicine.genericName}) is available at Jan Aushadhi Kendra for just ₹${medicine.janAushadhi.mrp.toFixed(2)}/tab instead of ₹${medicine.janAushadhi.brandedMrp.toFixed(2)} — save ${medicine.janAushadhi.saving}%!\n\nFound via RxGuide – Jan Aushadhi partner`;
+
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "RxGuide – Medicine Savings", text: shareMessage });
+      } catch {
+        // user dismissed share sheet — do nothing
+      }
+    } else {
+      await navigator.clipboard.writeText(shareMessage);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
   return (
     <div className="bg-white min-h-[calc(100vh-72px)] flex flex-col">
       <div className="px-4 py-3 flex items-center border-b border-gray-100">
@@ -122,6 +141,14 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMod
               >
                 <MapPin className="w-5 h-5" />
                 Find nearest Jan Aushadhi Kendra
+              </button>
+              <button
+                data-testid="button-share-savings"
+                onClick={handleShare}
+                className="w-full bg-[#1D6FE8] text-white font-medium py-3.5 rounded-[12px] flex items-center justify-center gap-2"
+              >
+                {copied ? <Check className="w-5 h-5" /> : <Share2 className="w-5 h-5" />}
+                {copied ? "Copied to clipboard!" : "Share savings with family"}
               </button>
               <button
                 data-testid="button-search-another"
