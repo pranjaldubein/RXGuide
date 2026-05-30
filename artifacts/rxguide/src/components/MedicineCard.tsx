@@ -1,4 +1,4 @@
-import { ChevronLeft, Info, MapPin, Search, Share2, Check } from "lucide-react";
+import { ChevronLeft, Info, MapPin, Search, Share2, Check, Settings2 } from "lucide-react";
 import { useState } from "react";
 import { DebugPanel } from "./DebugPanel";
 
@@ -28,6 +28,7 @@ interface MedicineCardProps {
 
 export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMode, medicine }: MedicineCardProps) {
   const [copied, setCopied] = useState(false);
+  const [showDebug, setShowDebug] = useState(isJudgeMode);
 
   const shareMessage = `💊 ${medicine.brandName} (${medicine.genericName}) is available at Jan Aushadhi Kendra for just ₹${medicine.janAushadhi.mrp.toFixed(2)}/tab instead of ₹${medicine.janAushadhi.brandedMrp.toFixed(2)} — save ${medicine.janAushadhi.saving}%!\n\nFound via RxGuide – Jan Aushadhi partner`;
 
