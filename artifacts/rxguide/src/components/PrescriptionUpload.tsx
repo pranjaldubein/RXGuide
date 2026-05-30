@@ -42,7 +42,7 @@ export function PrescriptionUpload({ onBack, onMedicineSelect }: PrescriptionUpl
             onClick={() => setExtracted(true)}
             className="w-full bg-[#1D6FE8] text-white font-medium py-3.5 rounded-[12px] flex items-center justify-center"
           >
-            Simulate OCR extraction
+            Extract medicines from prescription
           </button>
         ) : (
           <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">

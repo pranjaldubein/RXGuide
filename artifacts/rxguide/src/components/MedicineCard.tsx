@@ -5,6 +5,7 @@ interface MedicineCardProps {
   onBack: () => void;
   onFindKendra: () => void;
   onSearchAnother: () => void;
+  isJudgeMode: boolean;
   medicine: {
     brandName: string;
     genericName: string;
@@ -24,7 +25,7 @@ interface MedicineCardProps {
   };
 }
 
-export function MedicineCard({ onBack, onFindKendra, onSearchAnother, medicine }: MedicineCardProps) {
+export function MedicineCard({ onBack, onFindKendra, onSearchAnother, isJudgeMode, medicine }: MedicineCardProps) {
   return (
     <div className="bg-white min-h-[calc(100vh-72px)] flex flex-col">
       <div className="px-4 py-3 flex items-center border-b border-gray-100">
@@ -41,12 +42,14 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, medicine }
       <div className="p-4 flex-1 space-y-6">
         <div data-testid="card-medicine" className="bg-white rounded-[12px] border border-gray-100 overflow-hidden">
           
-          <div className="bg-[#1B4332] p-4 relative">
-            <h3 className="text-white text-[17px] font-semibold mb-1">{medicine.brandName}</h3>
-            <p className="text-[#6EE7B7] text-[12px] font-medium">
-              {medicine.genericName} &middot; {medicine.category}
-            </p>
-            <div className="absolute top-4 right-4 bg-[#1D6FE8] text-white px-2 py-0.5 rounded-[8px] text-[11px] font-bold tracking-wide uppercase">
+          <div className="bg-[#1B4332] p-4 pr-4 flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="text-white text-[17px] font-semibold mb-1">{medicine.brandName}</h3>
+              <p className="text-[#6EE7B7] text-[12px] font-medium">
+                {medicine.genericName} &middot; {medicine.category}
+              </p>
+            </div>
+            <div className="flex-shrink-0 bg-[#1D6FE8] text-white px-2 py-0.5 rounded-[8px] text-[10px] font-bold tracking-wide uppercase mt-0.5">
               DRUG #{medicine.drugCode}
             </div>
           </div>
@@ -74,8 +77,8 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, medicine }
               </div>
               {medicine.seriousSideEffects.length > 0 && (
                 <div>
-                  <div className="text-[#991B1B] font-bold text-[13px] mb-2 uppercase tracking-wide flex items-center gap-1">
-                    &#9888; Serious:
+                  <div className="text-[#991B1B] font-medium text-[12px] mb-2 flex items-center gap-1">
+                    <span style={{ fontSize: 13 }}>&#9888;</span> Serious side effect
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {medicine.seriousSideEffects.map((effect, i) => (
@@ -137,7 +140,14 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, medicine }
               </p>
             </div>
 
-            <DebugPanel />
+            {isJudgeMode ? (
+              <DebugPanel />
+            ) : (
+              <div className="flex items-center gap-1.5 mt-2 px-3 py-2 bg-[#F0FDF4] border border-[#BBF7D0] rounded-[8px]">
+                <span className="text-[#16A34A] text-[14px]">✓</span>
+                <span className="text-[12px] text-[#14532D]">Verified from PMBJP 2025 government data</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

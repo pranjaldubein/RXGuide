@@ -71,6 +71,26 @@ export function SearchScreen({ onSearch, onUploadClick, onFindKendra }: SearchSc
         <Upload className="w-8 h-8 text-[#1D6FE8]" />
         <span className="text-[#1B4332] font-medium text-[15px]">Upload prescription image</span>
       </button>
+
+      <div className="mt-3">
+        <p className="text-[11px] uppercase text-[#94A3B8] tracking-wider mb-2">Common searches</p>
+        <div className="flex gap-2 flex-wrap">
+          {["Paracetamol", "Metformin", "Omeprazole"].map((chip) => (
+            <button
+              key={chip}
+              data-testid={`chip-${chip.toLowerCase()}`}
+              onClick={() => {
+                setQuery(chip);
+                setShowGuardrail(false);
+                onSearch(chip);
+              }}
+              className="bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE] rounded-[20px] px-[14px] py-[5px] text-[13px] cursor-pointer"
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

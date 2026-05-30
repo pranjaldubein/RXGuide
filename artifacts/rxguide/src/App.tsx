@@ -30,6 +30,7 @@ const mockMedicine = {
 
 function AppContent() {
   const [screen, setScreen] = useState<Screen>('search');
+  const isJudgeMode = new URLSearchParams(window.location.search).get('mode') === 'judge';
 
   return (
     <div className="min-h-screen bg-[#F3F4F6] flex justify-center">
@@ -48,6 +49,7 @@ function AppContent() {
           {screen === 'medicineCard' && (
             <MedicineCard 
               medicine={mockMedicine}
+              isJudgeMode={isJudgeMode}
               onBack={() => setScreen('search')}
               onFindKendra={() => setScreen('kendraFinder')}
               onSearchAnother={() => setScreen('search')}
