@@ -1,0 +1,56 @@
+Fix the following issues in the RxGuide app:
+
+FIX 1: Debug panel hidden by default
+The debug panel should only show when the URL contains ?mode=judge
+In App.jsx, add at the top of the App component:
+const isJudgeMode = new URLSearchParams(window.location.search)
+  .get('mode') === 'judge'
+Pass isJudgeMode as a prop to MedicineCard.
+In MedicineCard.jsx, wrap the entire debug panel div with:
+{isJudgeMode && ( ... )}
+When isJudgeMode is false, show this instead below the disclaimer:
+<div style="display:flex; align-items:center; gap:6px; 
+margin-top:16px; padding:8px 12px; background:#F0FDF4; 
+border:1px solid #BBF7D0; border-radius:8px">
+  <span style="color:#16A34A; font-size:14px">✓</span>
+  <span style="font-size:12px; color:#14532D">
+    Verified from PMBJP 2025 government data
+  </span>
+</div>
+
+FIX 2: "SERIOUS:" label tone
+Change the serious side effects label from bold red all-caps 
+"SERIOUS:" to this:
+- Text: "Serious side effect"
+- Font size: 12px
+- Font weight: 500 (not bold)
+- Color: #991B1B
+- No all-caps
+- Keep the warning triangle icon but make it 13px
+
+FIX 3: Drug code badge clipping
+The "DRUG #001" badge in the card header is being clipped.
+Fix by adding flex-shrink:0 to the badge element and 
+adding padding-right:16px to the card header container.
+Also reduce badge font size to 10px if still clipping.
+
+FIX 4: Quick search suggestions on landing screen
+Below the upload prescription button on the landing screen,
+add a row of suggestion chips:
+Label above: "Common searches" in 11px uppercase 
+#94A3B8 with 12px margin-top
+Three chips in a flex row with gap 8px:
+  - "Paracetamol"
+  - "Metformin" 
+  - "Omeprazole"
+Each chip: background #EFF6FF, color #1E40AF, 
+border 1px solid #BFDBFE, border-radius 20px, 
+padding 5px 14px, font-size 13px, cursor pointer
+Clicking any chip populates the search input with 
+that medicine name and triggers the search automatically
+
+FIX 5: Rename OCR button
+In PrescriptionUpload.jsx, rename the button text from
+"Simulate OCR extraction" to 
+"Extract medicines from prescription"
+Keep all styling the same.
