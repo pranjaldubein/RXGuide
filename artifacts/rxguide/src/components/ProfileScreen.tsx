@@ -128,9 +128,6 @@ export function ProfileScreen({
                       {p.medicineName} · {p.conditionName}
                     </p>
                   )}
-                  {p.mode === 'condition' && (
-                    <p className="text-[11px] text-[#B45309] mt-1 capitalize">{p.conditionName}</p>
-                  )}
                 </div>
               ))}
             </div>
