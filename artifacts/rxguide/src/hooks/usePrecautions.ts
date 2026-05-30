@@ -92,18 +92,53 @@ export function usePrecautions(profile: UserProfile): PrecautionResult[] {
   return results;
 }
 
+function runLocalRulesForMedicine(profile: UserProfile, genericName: string): PrecautionResult[] {
+  return precautionRules
+    .filter((rule) => {
+      const conditionMatch = profile.conditions.some((c) =>
+        c.toLowerCase().includes(rule.condition.toLowerCase())
+      );
+      const medMatch = genericName.toLowerCase().includes(rule.medicine.toLowerCase());
+      return conditionMatch && medMatch;
+    })
+    .map((rule) => ({
+      medicineName: genericName,
+      conditionName: rule.condition,
+      text: rule.text,
+      source: 'local' as const,
+    }));
+}
+
+async function runGeminiForMedicine(
+  profile: UserProfile,
+  genericName: string
+): Promise<PrecautionResult[]> {
+  const singleMedicineProfile = { ...profile, medicines: [{ brandName: genericName, genericName, indication: '' }] };
+  return runGemini(singleMedicineProfile);
+}
+
 export function useMedicinePrecautions(
   profile: UserProfile,
   genericName: string
 ): PrecautionResult[] {
-  const all = usePrecautions(profile);
-  return all.filter((r) =>
-    genericName.toLowerCase().includes(r.conditionName.toLowerCase()) ||
-    precautionRules.some(
-      (rule) =>
-        genericName.toLowerCase().includes(rule.medicine.toLowerCase()) &&
-        profile.conditions.some((c) => c.toLowerCase().includes(rule.condition.toLowerCase())) &&
-        r.text === rule.text
-    )
-  );
+  const [results, setResults] = useState<PrecautionResult[]>([]);
+
+  useEffect(() => {
+    if (!profile.isLoggedIn || profile.conditions.length === 0 || !genericName) {
+      setResults([]);
+      return;
+    }
+
+    const engine = import.meta.env.VITE_PRECAUTION_ENGINE;
+
+    if (engine === 'gemini') {
+      runGeminiForMedicine(profile, genericName)
+        .then(setResults)
+        .catch(() => setResults(runLocalRulesForMedicine(profile, genericName)));
+    } else {
+      setResults(runLocalRulesForMedicine(profile, genericName));
+    }
+  }, [profile.isLoggedIn, profile.conditions, genericName]);
+
+  return results;
 }

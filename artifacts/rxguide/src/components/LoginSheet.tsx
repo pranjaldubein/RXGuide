@@ -665,18 +665,20 @@ export function LoginSheet({ open, onClose, initialStep = 1 }: LoginSheetProps) 
   const [phone, setPhone] = useState('');
   const [tempConditions, setTempConditions] = useState<string[]>(profile.conditions);
   const [tempReactions, setTempReactions] = useState<MedicineReaction[]>(profile.reactions);
+  const isReturningUser = useRef(false);
 
   useEffect(() => {
     if (open) {
       setStep(initialStep as Step);
       setTempConditions(profile.conditions);
       setTempReactions(profile.reactions);
+      isReturningUser.current = Boolean(profile.phone);
     }
   }, [open, initialStep]);
 
   const handleOTPVerified = () => {
     updateProfile({ phone, isLoggedIn: true });
-    if (profile.conditions.length > 0 && profile.medicines.length > 0) {
+    if (isReturningUser.current) {
       onClose();
     } else {
       setStep(3);

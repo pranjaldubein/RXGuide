@@ -45,14 +45,4 @@ export const precautionRules: PrecautionRule[] = [
     medicine: 'prednisolone',
     text: 'Steroids like Prednisolone can raise blood sugar significantly. Monitor levels closely.',
   },
-  {
-    condition: 'heart',
-    medicine: 'ibuprofen',
-    text: 'NSAIDs like Ibuprofen may increase cardiovascular risk. Discuss with your cardiologist.',
-  },
-  {
-    condition: 'thyroid',
-    medicine: 'omeprazole',
-    text: 'PPIs like Omeprazole may affect absorption of thyroid medication. Take thyroid medicine on an empty stomach, separately.',
-  },
 ];

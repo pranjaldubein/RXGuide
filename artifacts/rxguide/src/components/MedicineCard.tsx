@@ -3,8 +3,7 @@ import { useState } from "react";
 import { DebugPanel } from "./DebugPanel";
 import { PrecautionBanner } from "./PrecautionBanner";
 import { useProfile } from "../context/ProfileContext";
-import { precautionRules } from "../data/precautionRules";
-import type { PrecautionResult } from "../hooks/usePrecautions";
+import { useMedicinePrecautions } from "../hooks/usePrecautions";
 
 interface MedicineCardProps {
   onBack: () => void;
@@ -35,23 +34,7 @@ export function MedicineCard({ onBack, onFindKendra, onSearchAnother, onSearchAg
   const [copied, setCopied] = useState(false);
   const [showDebug, setShowDebug] = useState(isJudgeMode);
   const { profile } = useProfile();
-
-  const inlinePrecautions: PrecautionResult[] = profile.isLoggedIn
-    ? precautionRules
-        .filter((rule) => {
-          const conditionMatch = profile.conditions.some((c) =>
-            c.toLowerCase().includes(rule.condition.toLowerCase())
-          );
-          const medMatch = medicine.genericName.toLowerCase().includes(rule.medicine.toLowerCase());
-          return conditionMatch && medMatch;
-        })
-        .map((rule) => ({
-          medicineName: medicine.brandName,
-          conditionName: rule.condition,
-          text: rule.text,
-          source: 'local' as const,
-        }))
-    : [];
+  const inlinePrecautions = useMedicinePrecautions(profile, medicine.genericName);
 
   const shareMessage = `💊 ${medicine.brandName} (${medicine.genericName}) is available at Jan Aushadhi Kendra for just ₹${medicine.janAushadhi.mrp.toFixed(2)}/tab instead of ₹${medicine.janAushadhi.brandedMrp.toFixed(2)} — save ${medicine.janAushadhi.saving}%!\n\nFound via RxGuide – Jan Aushadhi partner`;
 
